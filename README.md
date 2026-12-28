@@ -39,6 +39,14 @@ Local version will be live on localhost:8000 (or whatever default setting you ha
 - Save your reading progress!
 - Share it on Twitter!
 
+## The Desert Fathers
+
+[The reader](books/desert-fathers.html) opens E. A. Wallis Budge’s 1907 translation of *The Paradise, or Garden of the Holy Fathers*. Serve the repository over HTTP and visit `/books/desert-fathers.html`. The browser reads [Volume I](books/desert-fathers/volume-i.md) and [Volume II](books/desert-fathers/volume-ii.md) directly. Corrections need no build step.
+
+Each `##` heading is a group in the contents. Each `###` heading starts a reading section. The adjacent `<!-- scan: N -->` identifies the zero-based Internet Archive leaf near its opening. Use a blank line between paragraphs. The reader understands `####` subheadings, italic emphasis, footnotes and local plate images. Keep the printed entry numbers at the beginning of paragraphs in Volume II. Section links use the group name and the section’s position within it.
+
+The reading text combines the supplied [Volume I](https://archive.org/details/paradiseorgarden01anan) and [Volume II](https://archive.org/details/paradiseorgarden02ann) scans with [Wikisource contributors’ transcriptions](https://en.wikisource.org/wiki/The_Paradise). The frontispieces, title pages, printed contents and indexes are also preserved as plates. The indexes come from [the Princeton copy](https://archive.org/details/paradiseorgarden02anan), which includes page 341. The printed text skips entry 133 in Book II on page 183. This is a reflowed reading edition and may contain transcription errors. See the notes in each volume for attribution and licensing.
+
 # Technical information
 This is a self-contained static web app with zero backend. We made this decision for speed and ease of hosting on Github Pages. One tradeoff is that all the local data needs to be loaded into memory, including the full text of the Bible. Modern web browsers should be able to handle it well. You could conceivably download this app and use it to read the full Bible in a year without any internet access.
 

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Desert Fathers · Daily Orthodox</title>
+  <meta name="description" content="Read and search both volumes of E. A. Wallis Budge’s 1907 translation of The Paradise, or Garden of the Holy Fathers.">
+  <link rel="icon" href="../favicon_cross.png">
+  <link rel="stylesheet" href="desert-fathers/reader.css">
+  <link rel="preload" as="font" crossorigin href="desert-fathers/eb-garamond-latin-400-normal.woff2">
+  <script defer src="desert-fathers/reader.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="cross" viewBox="0 0 32 44">
+      <path fill="currentColor" stroke="none" d="m14 1 4 0v5h6v3h-6v6h12v4H18v11l7 4v4l-7-4v9h-4V32l-7-4v-4l7 4v-9H2v-4h12V9H8V6h6z"/>
+    </symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 4.5v14C6 18 9 18 12 20c3-2 6-2 10-1.5v-14C18 4 15 4 12 6v14"/></symbol>
+    <symbol id="lens" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 6 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="mark" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-4.5L5 21z"/></symbol>
+    <symbol id="flourish" viewBox="0 0 188 28">
+      <g id="branch" stroke-width="1.15">
+        <path d="M2 14h49c12 0 10-10 4-10-7 0-6 10 10 10h20M51 14c12 0 10 10 4 10-7 0-6-10 10-10"/>
+        <path fill="currentColor" stroke="none" d="M0 14l5-2 7 2-7 2zm63-1c8-3 5-11 15-9-6 2-4 8-15 9zm0 2c8 3 5 11 15 9-6-2-4-8-15-9zm15-1 5-3 4 3-4 3z"/>
+      </g>
+      <use href="#branch" transform="translate(188) scale(-1 1)"/>
+      <path fill="currentColor" stroke="none" d="M90 5h8l-2 7 7-2v8l-7-2 2 7h-8l2-7-7 2v-8l7 2z"/>
+    </symbol>
+  </svg>
+  <a class="skip" href="#reading">Skip to reading</a>
+  <header>
+    <nav aria-label="Reader tools">
+      <a class="brand" href="../index.html"><svg><use href="#cross"/></svg>Daily Orthodox</a>
+      <button id="running" aria-label="Current section and navigation"></button>
+      <button id="browse" aria-label="Table of contents"><svg><use href="#book"/></svg></button>
+      <button id="find" aria-label="Search both volumes"><svg><use href="#lens"/></svg><span>Search</span></button>
+      <button id="bookmarks" aria-label="Bookmarks"><svg><use href="#mark"/></svg><span>Bookmarks</span></button>
+      <button id="appearance" aria-label="Reading settings">Aa</button>
+    </nav>
+    <div id="progress"></div>
+  </header>
+  <div class="cover">
+    <div class="inscription">
+      <div class="emblem"><svg aria-hidden="true"><use href="#cross"/></svg></div>
+      <h1>The Desert Fathers</h1>
+      <p>The Paradise, or Garden of the Holy Fathers</p>
+      <div class="caps">E. A. Wallis Budge <b>✦</b> 1907</div>
+    </div>
+  </div>
+  <main>
+    <aside>
+      <div id="contents">
+        <div class="toc-heading"><svg><use href="#book"/></svg> Contents</div>
+        <div id="volumes">
+          <button data-volume="1">Volume I</button>
+          <button data-volume="2">Volume II</button>
+        </div>
+        <nav id="tree" aria-label="Table of contents"></nav>
+        <button class="about">About this edition</button>
+      </div>
+    </aside>
+    <div id="reading" tabindex="-1">
+      <nav class="passage" aria-label="Section navigation">
+        <button id="prev" aria-label="Previous section"><svg class="back"><use href="#arrow"/></svg></button>
+        <a id="location" class="caps" target="_blank" rel="noopener"></a>
+        <button id="next" aria-label="Next section"><svg><use href="#arrow"/></svg></button>
+      </nav>
+      <article>
+        <p>Opening the book…</p>
+        <noscript>Enable JavaScript for the reader, or read the Markdown files below.</noscript>
+      </article>
+      <nav id="turn" aria-label="Continue reading"></nav>
+      <footer>
+        <button class="about">About this edition</button>
+        <span>Markdown</span>
+        <a href="desert-fathers/volume-i.md">Vol. I</a>
+        <a href="desert-fathers/volume-ii.md">Vol. II</a>
+      </footer>
+    </div>
+  </main>
+  <dialog aria-labelledby="panel-title">
+    <div class="panel-head"><h2 id="panel-title"></h2><button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <div id="panel"></div>
+  </dialog>
+  <template id="edition">
+    <p><em>The Paradise, or Garden of the Holy Fathers</em> was translated from Syriac by E. A. Wallis Budge and published by Chatto &amp; Windus in London in 1907.</p>
+    <p>This reading edition draws on the Internet Archive scans and the work of Wikisource contributors. We restored passages from the scans, reflowed printed lines and adapted headings for navigation. Transcription errors may remain. Use the page link above each section to compare it with the printed book.</p>
+    <p>The printed tables and indexes appear as facsimiles. The indexes use a <a href="https://archive.org/details/paradiseorgarden02anan/page/337">second copy</a> that includes page 341. The numbering in Book II jumps from 132 to 134 in the <a href="https://archive.org/details/paradiseorgarden02ann/page/183">original</a>.</p>
+    <p>Volume I · <a href="https://archive.org/details/paradiseorgarden01anan">Scan</a> · <a href="https://en.wikisource.org/wiki/The_Paradise/Volume_1">Wikisource</a> · <a download href="desert-fathers/volume-i.md">Markdown</a><br>
+    Volume II · <a href="https://archive.org/details/paradiseorgarden02ann">Scan</a> · <a href="https://en.wikisource.org/wiki/The_Paradise/Volume_2">Wikisource</a> · <a download href="desert-fathers/volume-ii.md">Markdown</a></p>
+    <p>The 1907 translation is in the public domain. The edited transcription is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+    <p>Reading position, preferences and bookmarks are kept in this browser.</p>
+  </template>
+</body>
+</html>
