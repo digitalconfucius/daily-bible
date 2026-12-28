@@ -88,6 +88,9 @@ h2,h3 { font-weight:400; text-wrap:balance }
 .flourish { display:block; width:154px; height:24px; color:var(--gold); margin:20px auto 0 }
 article p { margin-bottom:1em; position:relative }
 article h3 { margin:1.5em auto 1em; color:var(--ruby); text-align:center; font-size:1.25em; line-height:1.28 }
+.prose h3:first-child { margin-top:0; font-size:1.08em; font-style:italic }
+.prose .section-break { margin-top:1.7em }
+.prose .section-break::first-letter { font-size:3.2em }
 article :is(p,h3,figure) { scroll-margin-top:calc(var(--bar) + 20px) }
 .drop::first-letter { float:left; font:3.64em/.78 Display,serif; color:var(--ruby); margin:.055em .074em 0 0 }
 .first-word { font-variant:small-caps; letter-spacing:.045em }

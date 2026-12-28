@@ -28,6 +28,15 @@ test('published Markdown passes with original deep links', () => {
   const items = config.volumes.flatMap((v,i)=>format.parseVolume(
     readFileSync(join(root,'books/desert-fathers',v.file),'utf8'),i+1,v)).flatMap(g=>g.items);
   assert.equal(items.find(s=>s.id===config.start).title,'The Life of Saint Anthony');
+  assert.deepEqual(items.filter(s=>s.group.name==='Introduction').map(s=>s.title.split('.')[0]),
+    ['I','II','III','IV','V','VI']);
+  const narration = items.find(s=>s.id==='v1-life-of-saint-anthony-4');
+  assert.ok(narration.breaks.has(10));
+  assert.match(narration.blocks[10],/^AND as the blessed man Anthony/);
+  assert.match(items.find(s=>s.id==='v1-histories-of-the-holy-men-book-i-21').blocks[1],
+    /^#### A Preface concerning/);
+  const sayings = items.find(s=>s.id==='v2-sayings-of-the-fathers-book-i-11');
+  assert.match(sayings.blocks[sayings.entries.find(e=>e.n==='594').index-1],/^#### Excellent Counsels/);
   for (const [id,n] of [['v2-sayings-of-the-fathers-book-i-10','482'],['v2-questions-and-answers-book-ii-4','706']]) {
     assert.ok(items.find(s=>s.id===id).entries.some(e=>e.n===n));
   }

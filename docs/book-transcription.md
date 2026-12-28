@@ -220,10 +220,14 @@ The sample is illustrative. Replace its text with verified source material.
 | `###` and `<!-- scan: N -->` | Creates a navigable section and scan link. Keep the comment in the same block. Use the actual zero-based leaf, including 0 if applicable |
 | `Chapter xiv: Title` or `Chapter xiv. Title` | The leading chapter label moves to the page line. Old Roman `j` is displayed as `I`. Use plain headings for other formats |
 | `####` | Visible subheading within a section. Use `###` instead when readers need an independent jump |
+| `* * *` | A standalone Markdown thematic break. Use where the scan marks a fresh start inside a section, such as the return to narration on Volume I page 37. The reader adds space and a decorative initial to the next paragraph without changing paragraph numbers |
+| Backslash at the end of a line | A hard line break within the same paragraph. Use sparingly for an intentional break, as on Volume I page 74. Ignore ordinary printed line endings |
 | `*By …*` | A first-block byline. Plain opening paragraphs can have a decorative initial |
 | `*text*` and `[^key]` | Inline italics and a local footnote link. Put `[^key]: Text` in the same section. Use simple letters, digits, hyphens and underscores for keys |
 | `42. Text` | A numbered jump when the group enables entries. Preserve the number, period and space. Continue longer items in following paragraphs |
 | `![Caption](plates/name.webp)` | One local image per block. Use letters, digits, underscores or hyphens in the filename. Supply an informative caption |
+
+Keep printed section numbers in the heading, as in the six parts of Budge’s Introduction. Check each number against the edition being transcribed. Other translations of Anthony have numbered sections that Budge’s text lacks. When restoring a heading in an existing book, adding `####` to its existing paragraph preserves saved positions. Test a paragraph link after the edit.
 
 Avoid raw HTML, tables, nested lists, arbitrary links in prose or automatic Markdown formatters. The viewer inserts prose as text. Links in introductory credits remain useful when reading the raw file. Renumbering lists in an editor can corrupt textual evidence.
 

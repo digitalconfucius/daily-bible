@@ -24,9 +24,15 @@ function parseVolume(source, volume, config) {
       const title = heading.replace(/^Chapter [a-z]+[.:] /i, '').replace(/\[\^.+?\]/g, '');
       const chapter = heading.match(/^Chapter ([a-z]+)[.:] /i)?.[1].toUpperCase().replaceAll('J','I');
       const shortTitle = group.options.labels?.[group.items.length];
-      section = {id, group, title, shortTitle, chapter, scan, volume, blocks: [], entries: []};
+      section = {id, group, title, shortTitle, chapter, scan, volume, blocks: [], entries: [], breaks: new Set()};
       group.items.push(section);
     } else if (section) {
+      // Attach a thematic break to the following paragraph. Bookmarks and
+      // shared /p links use block indices, so layout never gets its own index.
+      if (block === '* * *') {
+        section.breaks.add(section.blocks.length);
+        continue;
+      }
       const n = group.options.entry && block.match(/^(\d+)\. /)?.[1];
       if (n) section.entries.push({n, index:section.blocks.length});
       section.blocks.push(block);

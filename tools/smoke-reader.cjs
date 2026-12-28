@@ -82,6 +82,16 @@ async function test() {
       await page.waitForFunction(i=>current.index===i,boundary);
       await page.goForward();
       await page.waitForFunction(i=>current.index===i,boundary-1);
+      // This paragraph link predates the restoration of the printed drop cap.
+      await page.goto(url+'#v1-life-of-saint-anthony-4/p10');
+      await page.waitForFunction(()=>current.id==='v1-life-of-saint-anthony-4' && position().p==='10');
+      const restart = page.locator('.prose .section-break.drop[data-block="10"]');
+      assert.match(await restart.textContent(),/^And as the blessed man Anthony/);
+      await page.reload();
+      await waitForReader();
+      assert.equal(await page.evaluate(()=>position().p),'10');
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await page.locator('.prose [data-block="6"] br').count(),1);
     } else await page.click('#dismiss');
 
     for (const width of [320,1280]) {

@@ -18,6 +18,7 @@ const roman = v => ['I','II','III','IV','V','VI','VII','VIII','IX','X'][v-1] || 
 const fold = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[’‘]/g, "'");
 const clip = (s, n) => s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s;
 const prefix = book.slug + '.';
+const excerpt = text => text.replace(/^#### /,'').replaceAll('\\\n',' ');
 function read(key, fallback) {
   try { return JSON.parse(localStorage.getItem(prefix + key)) ?? fallback; }
   catch { return fallback; }
@@ -134,9 +135,10 @@ for (const b of document.querySelectorAll('.about')) b.onclick = () => {
 };
 
 function inline(parent, text) {
-  // Only emphasis and footnotes are interpreted. All prose is inserted as text.
-  for (const bit of text.split(/(\*[^*]+\*|\[\^[\w-]+\])/)) {
-    if (/^\*.+\*$/.test(bit)) parent.append(el('em', bit.slice(1,-1)));
+  // Interpret Markdown hard breaks, emphasis and footnotes without inserting HTML.
+  for (const bit of text.split(/(\\\n|\*[^*]+\*|\[\^[\w-]+\])/)) {
+    if (bit === '\\\n') parent.append(el('br'));
+    else if (/^\*.+\*$/.test(bit)) parent.append(el('em', bit.slice(1,-1)));
     else if (bit.startsWith('[^')) {
       const index = current.blocks.findIndex(b => b.startsWith(bit + ':'));
       const ref = link('*', '#' + current.id + '/p' + index);
@@ -237,7 +239,10 @@ function render(s) {
   const body = el('div','','prose');
   for (let [i,t] of s.blocks.entries()) {
     if (byline && !i) continue;
-    const block = renderBlock(t,i,i === (byline ? 1 : 0));
+    const restart = s.breaks.has(i);
+    const afterHeading = s.blocks[i-1]?.startsWith('#### ') && /^[A-Z]{2,} /.test(t);
+    const block = renderBlock(t,i,restart || afterHeading || i === (byline ? 1 : 0));
+    if (restart) block.classList.add('section-break');
     block.dataset.block = i;
     body.append(block);
   }
@@ -411,11 +416,11 @@ function search() {
     const matches = [];
     for (const s of sections) {
       if (fold(s.title + ' ' + label(s)).includes(q) && !/^\d+$/.test(q)) matches.push([s,s.group.name]);
-      s.folded ??= s.blocks.map(fold);
+      s.folded ??= s.blocks.map(t => fold(excerpt(t)));
       for (let [i,t] of s.folded.entries()) {
         const at = /^\d+$/.test(q) ? (t.startsWith(q + '. ') ? 0 : -1) : t.indexOf(q);
         if (at === -1 || t.startsWith('![')) continue;
-        const raw = s.blocks[i];
+        const raw = excerpt(s.blocks[i]);
         const snippet = (at > 44 ? '…' : '') + raw.slice(Math.max(at-44,0),at+q.length+86) + (raw.length > at+q.length+86 ? '…' : '');
         matches.push([s,snippet,i,0,q]);
       }
@@ -458,7 +463,7 @@ function bookmarks() {
       });
       remove.setAttribute('aria-label','Remove bookmark');
       remove.append(icon('close'));
-      row.append(result(s,clip(s.blocks[m.p] || s.group.name,110),m.p,m.ratio),remove);
+      row.append(result(s,clip(excerpt(s.blocks[m.p] || s.group.name),110),m.p,m.ratio),remove);
       panel.append(row);
     }
   }
