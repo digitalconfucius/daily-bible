@@ -6,9 +6,85 @@
   <title>The Desert Fathers · Daily Orthodox</title>
   <meta name="description" content="Read and search both volumes of E. A. Wallis Budge’s 1907 translation of The Paradise, or Garden of the Holy Fathers.">
   <link rel="icon" href="../favicon_cross.png">
-  <link rel="stylesheet" href="desert-fathers/reader.css">
-  <link rel="preload" as="font" crossorigin href="desert-fathers/eb-garamond-latin-400-normal.woff2">
-  <script defer src="desert-fathers/reader.js"></script>
+  <link rel="stylesheet" href="reader/reader.css">
+  <link rel="preload" as="font" crossorigin href="reader/eb-garamond-latin-400-normal.woff2">
+  <script type="application/json" id="reader-config">
+{
+  "slug": "desert-fathers",
+  "start": "v1-life-of-saint-anthony-2",
+  "volumes": [
+    {
+      "file": "volume-i.md",
+      "archive": "paradiseorgarden01anan",
+      "pageOffset": 81,
+      "sections": 182,
+      "groups": {
+        "The Life of Saint Anthony": {
+          "labels": [
+            "Opening dedication",
+            "The Life of Saint Anthony",
+            "Mâr Athanasius",
+            "The words of Anthony",
+            "Concerning his Death"
+          ]
+        }
+      }
+    },
+    {
+      "file": "volume-ii.md",
+      "archive": "paradiseorgarden02ann",
+      "pageOffset": 9,
+      "sections": 21,
+      "groups": {
+        "The Sayings of the Fathers · Book I": {
+          "entry": "saying",
+          "range": [
+            1,
+            635
+          ],
+          "labels": [
+            "1. Flight from Men and Silent Contemplation",
+            "2. Fasting and Abstinence",
+            "3. Scripture, Vigils and Prayer",
+            "4. Weeping and Mourning for Sins",
+            "5. Voluntary Poverty",
+            "6. Patient Endurance",
+            "7. Obedience",
+            "8. Watchfulness",
+            "9. Love, Charity and Hospitality",
+            "10. Humility",
+            "11. Fornication",
+            "12. Repentance",
+            "13. Wonderful Works",
+            "14. The Solitary Life"
+          ]
+        },
+        "Questions and Answers · Book II": {
+          "entry": "entry",
+          "range": [
+            1,
+            706
+          ],
+          "skip": [
+            133
+          ],
+          "labels": [
+            "The Rule of Life",
+            "Questions by the Pupils",
+            "The Vision of the Mind",
+            "Appendix"
+          ]
+        },
+        "Indexes": {
+          "archive": "paradiseorgarden02anan"
+        }
+      }
+    }
+  ]
+}
+  </script>
+  <script defer src="reader/format.js"></script>
+  <script defer src="reader/reader.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -41,7 +117,7 @@
     </nav>
     <div id="progress"></div>
   </header>
-  <div class="cover">
+  <div class="cover" style="background-image:url(desert-fathers/desert.webp)">
     <div class="inscription">
       <div class="emblem"><svg aria-hidden="true"><use href="#cross"/></svg></div>
       <h1>The Desert Fathers</h1>
@@ -53,10 +129,7 @@
     <aside>
       <div id="contents">
         <div class="toc-heading"><svg><use href="#book"/></svg> Contents</div>
-        <div id="volumes">
-          <button data-volume="1">Volume I</button>
-          <button data-volume="2">Volume II</button>
-        </div>
+        <div id="volumes"></div>
         <nav id="tree" aria-label="Table of contents"></nav>
         <button class="about">About this edition</button>
       </div>

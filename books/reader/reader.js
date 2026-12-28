@@ -7,16 +7,16 @@ const contents = $('#contents');
 const dialog = $('dialog');
 const panel = $('#panel');
 const mobile = matchMedia('(max-width:920px)');
-const directory = 'desert-fathers/';
-const files = ['volume-i.md', 'volume-ii.md'];
-const archives = ['paradiseorgarden01anan', 'paradiseorgarden02ann'];
+const book = JSON.parse($('#reader-config').textContent);
+const directory = book.slug + '/';
+const files = book.volumes.map(volume => volume.file);
 const groups = [];
 const sections = [];
 let current, ready = false;
-const roman = v => v === 1 ? 'I' : 'II';
+const roman = v => ['I','II','III','IV','V','VI','VII','VIII','IX','X'][v-1] || String(v);
 const fold = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[’‘]/g, "'");
 const clip = (s, n) => s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s;
-const prefix = 'desert-fathers.';
+const prefix = book.slug + '.';
 function read(key, fallback) {
   try { return JSON.parse(localStorage.getItem(prefix + key)) ?? fallback; }
   catch { return fallback; }
@@ -58,40 +58,8 @@ function link(label, href, cls) {
   return a;
 }
 
-// The Markdown heading levels define volume, work, reading section and subheading.
-// Scan numbers refer to the Archive's zero-based leaves, including preliminary pages.
-function parse(source, volume) {
-  let group, section;
-  for (const block of source.trim().split(/\n\s*\n/)) {
-    if (block.startsWith('## ')) {
-      const name = block.slice(3);
-      const slug = fold(name).replace(/[^a-z0-9]+/g,'-').replace(/^the-/, '');
-      group = {name, volume, id: 'v' + volume + '-' + slug, items: []};
-      groups.push(group);
-    } else if (block.startsWith('### ')) {
-      const [heading, comment] = block.slice(4).split('\n');
-      const scan = Number(comment?.match(/scan: (\d+)/)?.[1]) || 8;
-      const title = heading.replace(/^Chapter [a-z]+[.:] /i, '').replace(/\[\^.+?\]/g, '');
-      const id = group.id + '-' + (group.items.length + 1);
-      const chapter = heading.match(/^Chapter ([a-z]+)[.:] /i)?.[1].toUpperCase().replaceAll('J','I');
-      section = {id, group, title, chapter, scan, volume, index: sections.length, blocks: [], entries: []};
-      group.items.push(section);
-      sections.push(section);
-    } else if (section && !block.startsWith('# ')) {
-      const n = volume === 2 && block.match(/^(\d+)\. /)?.[1];
-      if (n) section.entries.push({n, index:section.blocks.length});
-      section.blocks.push(block);
-    }
-  }
-}
 function label(s) {
-  const num = s.group.items.indexOf(s)+1;
-  if (s.volume === 2 && s.group.name.includes('Sayings')) {
-    const topics = ['Flight from Men and Silent Contemplation','Fasting and Abstinence','Scripture, Vigils and Prayer','Weeping and Mourning for Sins','Voluntary Poverty','Patient Endurance','Obedience','Watchfulness','Love, Charity and Hospitality','Humility','Fornication','Repentance','Wonderful Works','The Solitary Life'];
-    return num + '. ' + (topics[num-1] || s.title);
-  }
-  if (s.volume === 2 && s.entries.length) return ['The Rule of Life','Questions by the Pupils','The Vision of the Mind','Appendix'][num-1] || s.title;
-  if (s.group.name === 'The Life of Saint Anthony') return ['Opening dedication','The Life of Saint Anthony','Mâr Athanasius','The words of Anthony','Concerning his Death'][num-1] || s.title;
+  if (s.shortTitle) return s.shortTitle;
   return (s.chapter ? s.chapter + '. ' : '') + clip(s.title, 82);
 }
 function showTree(volume, reveal = false) {
@@ -218,15 +186,16 @@ function turn(delta) {
 }
 function render(s) {
   current = s;
-  document.title = s.title + ' · The Desert Fathers';
+  document.title = s.title + ' · ' + $('h1').textContent;
   const vol = 'Volume ' + roman(s.volume);
-  const page = s.volume === 1 ? s.scan - 81 : s.scan - 9;
+  const volume = book.volumes[s.volume-1];
+  const offset = s.group.options.pageOffset ?? volume.pageOffset;
+  const page = offset == null ? null : s.scan - offset;
   const pageLabel = page > 0 ? 'Page ' + page : s.group.name;
   $('#location').textContent = [vol, s.chapter && 'Ch. ' + s.chapter, pageLabel].filter(Boolean).join(' · ');
   $('#location').title = 'View original scan (opens in a new tab)';
-  const original = s.group.name === 'Indexes'
-    ? 'paradiseorgarden02anan/page/n' + s.scan
-    : archives[s.volume-1] + '/page/n' + s.scan;
+  const archive = s.group.options.archive || volume.archive;
+  const original = archive + '/page/n' + s.scan;
   $('#location').href = 'https://archive.org/details/' + original + '/mode/1up';
   $('#running').replaceChildren(el('span',label(s)), icon('arrow'));
   const head = el('div', '', 'heading');
@@ -236,7 +205,7 @@ function render(s) {
   head.append(icon('flourish','flourish'));
   article.replaceChildren(head);
   if (s.entries.length) {
-    const jump = el('label', s.group.name.includes('Sayings') ? 'Jump to saying' : 'Jump to entry');
+    const jump = el('label', 'Jump to ' + s.group.options.entry);
     jump.id = 'jump';
     const select = el('select');
     select.add(new Option(s.entries[0].n + ' – ' + s.entries.at(-1).n,''));
@@ -337,7 +306,7 @@ function go(hash, saved, push = true) {
   }
   if (dialog.open) dialog.close();
   const [id, target] = hash.split('/');
-  const s = sections.find(item => item.id === id) || sections.find(item => item.title === 'The Life of Saint Anthony');
+  const s = sections.find(item => item.id === id) || sections.find(item => item.id === book.start) || sections[0];
   if (s !== current) render(s);
   const entry = s.entries.find(e => e.n === target);
   const p = entry?.index ?? (target?.startsWith('p') ? Number(target.slice(1)) : undefined);
@@ -385,7 +354,7 @@ function revealMatch(p, query) {
   }
 }
 function search() {
-  openPanel('Search both volumes');
+  openPanel($('#find').getAttribute('aria-label'));
   const input = el('input');
   input.type = 'search';
   input.placeholder = 'Name, phrase or saying number';
@@ -488,7 +457,20 @@ async function start() {
     if (!response.ok) throw new Error(file + ' unavailable');
     return response.text();
   }));
-  books.forEach((book,i) => parse(book,i+1));
+  books.forEach((source,i) => {
+    groups.push(...parseVolume(source,i+1,book.volumes[i]));
+    if (books.length > 1) {
+      const tab = button('Volume ' + roman(i+1));
+      tab.dataset.volume = i+1;
+      $('#volumes').append(tab);
+    }
+  });
+  for (const group of groups) {
+    for (const section of group.items) {
+      section.index = sections.length;
+      sections.push(section);
+    }
+  }
   await Promise.all([document.fonts.ready, document.fonts.load('22px EB'), document.fonts.load('italic 22px EB'), document.fonts.load('40px Display')].map(p => p.catch(() => {})));
   const saved = location.hash ? history.state : read('place',null);
   go(location.hash.slice(1) || saved?.id || '',saved,false);

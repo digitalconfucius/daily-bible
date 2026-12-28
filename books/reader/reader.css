@@ -36,7 +36,7 @@ header nav { margin-inline:var(--edge); display:flex; align-items:center; height
 #progress { position:absolute; left:0; bottom:-1px; height:2px; background:var(--ruby) }
 .cover {
   margin:auto; max-width:1800px; aspect-ratio:4.48; display:grid; place-items:center;
-  background:#f9e3ba url(desert.webp) center/100% 100% no-repeat; text-align:center;
+  background:#f9e3ba center/100% 100% no-repeat; text-align:center;
   border-bottom:3px double #9c6327; color:#521f16;
 }
 .dark .cover { filter:brightness(.79) }
@@ -55,7 +55,8 @@ main { display:grid; grid-template-columns:clamp(258px,23vw,310px) minmax(0,1fr)
 aside { border-right:1px solid var(--line); padding-right:clamp(18px,2vw,32px) }
 #contents { position:sticky; top:calc(var(--bar) + 22px); max-height:calc(100dvh - var(--bar) - 44px); display:flex; flex-direction:column }
 .toc-heading { display:flex; align-items:center; gap:10px; font-size:14px; color:var(--ruby); min-height:40px }
-#volumes { display:flex; border-bottom:1px solid var(--line); margin:9px 0 6px }
+#volumes:empty { display:none }
+#volumes { display:flex; flex-wrap:wrap; border-bottom:1px solid var(--line); margin:9px 0 6px }
 #volumes button { flex:1; color:var(--muted); min-height:43px; letter-spacing:.09em }
 #volumes [aria-pressed=true] { color:var(--ruby); box-shadow:inset 0 -2px }
 #tree { overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--line) transparent; overscroll-behavior:contain; padding:0 2px }

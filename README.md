@@ -5,18 +5,17 @@ This website helps you read the Bible in a year according to the [Orthodox Study
 
 See the live webpage here: https://digitalconfucius.github.io/daily-bible/
 
+The site also hosts [The Desert Fathers](#the-desert-fathers), a searchable two-volume reading edition. To prepare another book, start with the [transcription handover](docs/book-transcription.md).
+
 # How to use this tool
 Whenever you want to begin the reading schedule, click on [Day 1](https://digitalconfucius.github.io/daily-bible/index.html?day=1).
 Then, finish reading it (ideally within a day), and press the "next" button to get the tomorrow's assignment.
 **Continue this every day to finish the entire Bible in a year!**
 Use the on-screen textbox or the "Save Progress" button to keep track of your progress. 
 
-# local server
+# Local preview
 
-`cd daily-bible`
-`python3 -m http.server`
-
-Local version will be live on localhost:8000 (or whatever default setting you have for python web server).
+From the repository root, run `node tools/preview.mjs` with Node.js 20 or later. Open the [home page](http://127.0.0.1:8000/) or [book reader](http://127.0.0.1:8000/books/desert-fathers.html). Pass a different port as the last argument if necessary. The reader fetches local Markdown over HTTP. Opening the HTML through `file://` can block those requests.
 
 # Process
 1) Convert OSB Study guide from [PDF](https://github.com/digitalconfucius/daily-bible/blob/main/raw_data/osb_study_guide.pdf) to [CSV](https://github.com/digitalconfucius/daily-bible/blob/main/raw_data/osb_study_guide.csv).
@@ -41,11 +40,20 @@ Local version will be live on localhost:8000 (or whatever default setting you ha
 
 ## The Desert Fathers
 
-[The reader](books/desert-fathers.html) opens E. A. Wallis Budge’s 1907 translation of *The Paradise, or Garden of the Holy Fathers*. Serve the repository over HTTP and visit `/books/desert-fathers.html`. The browser reads [Volume I](books/desert-fathers/volume-i.md) and [Volume II](books/desert-fathers/volume-ii.md) directly. Corrections need no build step.
+[The Desert Fathers](books/desert-fathers.html) at `/books/desert-fathers.html` presents E. A. Wallis Budge’s 1907 translation of *The Paradise, or Garden of the Holy Fathers*. Open the contents to switch volumes or chapters. Select a saying number for a direct link. Search covers both volumes. Reading position, bookmarks, type size and colour settings stay in the current browser.
 
-Each `##` heading is a group in the contents. Each `###` heading starts a reading section. The adjacent `<!-- scan: N -->` identifies the zero-based Internet Archive leaf near its opening. Use a blank line between paragraphs. The reader understands `####` subheadings, italic emphasis, footnotes and local plate images. Keep the printed entry numbers at the beginning of paragraphs in Volume II. Section links use the group name and the section’s position within it.
+| Editable text | Contents | Scan |
+| --- | --- | --- |
+| [Volume I](books/desert-fathers/volume-i.md) | Preface, introduction, life of Anthony, histories of the fathers, rule of Pachomius and Jerome’s histories | [Princeton](https://archive.org/details/paradiseorgarden01anan) |
+| [Volume II](books/desert-fathers/volume-ii.md) | Sayings by subject, questions and answers, appendix and indexes | [Toronto](https://archive.org/details/paradiseorgarden02ann) |
 
-The reading text combines the supplied [Volume I](https://archive.org/details/paradiseorgarden01anan) and [Volume II](https://archive.org/details/paradiseorgarden02ann) scans with [Wikisource contributors’ transcriptions](https://en.wikisource.org/wiki/The_Paradise). The frontispieces, title pages, printed contents and indexes are also preserved as plates. The indexes come from [the Princeton copy](https://archive.org/details/paradiseorgarden02anan), which includes page 341. The printed text skips entry 133 in Book II on page 183. This is a reflowed reading edition and may contain transcription errors. See the notes in each volume for attribution and licensing.
+The browser reads these two files directly. To correct the prose, compare the section’s linked scan with the Markdown, edit the volume, then run `node tools/check-book.mjs`. No build step is required.
+
+The reading text draws on [Wikisource contributors’ transcriptions](https://en.wikisource.org/wiki/The_Paradise) and the printed scans. The original translation is public domain. The edited transcription is credited under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Transcription errors may remain. Printed contents and indexes are facsimiles, so search does not cover their images. The indexes use a [second scan](https://archive.org/details/paradiseorgarden02anan) that includes page 341.
+
+### Preparing another book
+
+Follow the [handover and worked example](docs/book-transcription.md) for source selection, extraction, proofreading, layout and release checks. The [source inventory](docs/desert-fathers-sources.tsv) records the scans and Wikisource revisions used for this edition. [Shared reader files](books/reader/) support multiple books. The [tools](tools/) create drafts, compare text with scan OCR and verify the structure. Run `node --test tools/books.test.mjs` to exercise the workflow offline.
 
 # Technical information
 This is a self-contained static web app with zero backend. We made this decision for speed and ease of hosting on Github Pages. One tradeoff is that all the local data needs to be loaded into memory, including the full text of the Bible. Modern web browsers should be able to handle it well. You could conceivably download this app and use it to read the full Bible in a year without any internet access.
