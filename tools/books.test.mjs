@@ -21,6 +21,9 @@ test('published Markdown passes with original deep links', () => {
   assert.equal(result.status,0,result.stderr);
   assert.match(result.stdout,/203 section links, 23 plates/);
   const html = readFileSync(join(root,'books/desert-fathers.html'),'utf8');
+  assert.match(html,/name="twitter:card" content="summary_large_image"/);
+  assert.match(html,/property="og:type" content="book"/);
+  assert.doesNotMatch(html,/Markdown|href="[^"]*\.md"/i);
   const config = JSON.parse(html.match(/id="reader-config">([\s\S]*?)<\/script>/)[1]);
   const items = config.volumes.flatMap((v,i)=>format.parseVolume(
     readFileSync(join(root,'books/desert-fathers',v.file),'utf8'),i+1,v)).flatMap(g=>g.items);
@@ -41,9 +44,16 @@ test('create a separate book, reject collisions, drafts and broken references', 
   assert.equal(result.status,0,result.stderr);
   assert.notEqual(create('example01').status,0);
   assert.match(check(page).stderr,/placeholders/);
-  const html = readFileSync(page,'utf8').replaceAll('DRAFT','Test').replace('"archive": "example01"',
+  const draft = readFileSync(page,'utf8');
+  assert.doesNotMatch(draft,/desert-fathers|Budge|Palladius|paradiseorgarden/i);
+  assert.match(draft,/content="noindex"/);
+  assert.match(check(page).stderr,/noindex/);
+  copyFileSync(join(root,'books/desert-fathers/share.jpg'),join(dir,'books/test-book/share.jpg'));
+  const html = draft.replace('noindex','index, follow').replaceAll('DRAFT','Test').replace('"archive": "example01"',
     '"archive":"example01","groups":{"Main text":{"entry":"letter","range":[1,3],"skip":[2]}}');
   assert.match(html,/Life &amp; Letters/);
+  writeFileSync(page,html.replace('<footer>','<footer><a href="test-book/volume-1.md">Source</a>'));
+  assert.match(check(page).stderr,/public Markdown links/);
   writeFileSync(page,html);
   const body = '# Letters\n\n## Main text\n\n### Letter\n<!-- scan: 0 -->\n\n1. One.\n\n3. Three.\n';
   writeFileSync(md,body);

@@ -2,6 +2,7 @@
 
 const $ = selector => document.querySelector(selector);
 const root = document.documentElement;
+const pageTitle = document.title;
 const article = $('article');
 const contents = $('#contents');
 const dialog = $('dialog');
@@ -62,32 +63,43 @@ function label(s) {
   if (s.shortTitle) return s.shortTitle;
   return (s.chapter ? s.chapter + '. ' : '') + clip(s.title, 82);
 }
-function showTree(volume, reveal = false) {
-  for (const tab of document.querySelectorAll('[data-volume]')) {
-    tab.setAttribute('aria-pressed', Number(tab.dataset.volume) === volume);
-    tab.onclick = () => showTree(Number(tab.dataset.volume));
-  }
+function buildTree() {
   const tree = $('#tree');
-  tree.replaceChildren();
-  for (const group of groups.filter(g => g.volume === volume)) {
-    const active = group === current.group;
-    const d = el('details', '', active ? 'current' : '');
-    d.open = active || (current.volume !== volume && group === groups.find(g => g.volume === volume && g.name !== 'Front matter'));
+  let volume;
+  for (const group of groups) {
+    if (volume !== group.volume && book.volumes.length > 1) {
+      volume = group.volume;
+      tree.append(el('h3', 'Volume ' + roman(volume)));
+    }
+    const d = el('details');
     const summary = el('summary', group.name);
     summary.append(icon('arrow'));
     d.append(summary);
     for (const s of group.items) {
       const a = link(label(s), '#' + s.id);
       if (s.entries.length) a.append(el('small', s.entries[0].n + ' – ' + s.entries.at(-1).n));
-      if (s === current) a.setAttribute('aria-current', 'location');
       d.append(a);
     }
     tree.append(d);
   }
-  tree.scrollTop = 0;
-  const active = tree.querySelector('[aria-current]');
-  if (active && (reveal || active.getBoundingClientRect().bottom > tree.getBoundingClientRect().bottom)) {
-    tree.scrollTop += active.getBoundingClientRect().top - tree.getBoundingClientRect().top - tree.clientHeight / 3;
+}
+function showCurrent() {
+  const tree = $('#tree');
+  const active = tree.querySelector('a[href="#' + current.id + '"]');
+  const group = active.closest('details');
+  const previous = tree.querySelector('.current');
+  if (previous && previous !== group) {
+    previous.classList.remove('current');
+    previous.open = false;
+  }
+  tree.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  active.setAttribute('aria-current','location');
+  group.classList.add('current');
+  group.open = true;
+  const bounds = tree.getBoundingClientRect();
+  const item = active.getBoundingClientRect();
+  if (item.top < bounds.top || item.bottom > bounds.bottom) {
+    tree.scrollTop += item.top - bounds.top - tree.clientHeight / 3;
   }
 }
 function browse() {
@@ -95,7 +107,7 @@ function browse() {
     openPanel('Contents');
     panel.append(contents);
   }
-  showTree(current.volume, true);
+  showCurrent();
   if (!mobile.matches) $('#tree [aria-current]').focus({preventScroll:true});
 }
 function openPanel(title) {
@@ -174,25 +186,33 @@ function renderBlock(text, i, lead) {
 }
 function turn(delta) {
   const s = sections[current.index + delta];
-  const b = $(delta > 0 ? '#next' : '#prev');
-  b.disabled = !s;
-  b.title = s ? label(s) : '';
-  b.onclick = () => go(s.id);
-  if (!s) return;
-  const a = link(clip(label(s), 50), '#' + s.id, delta > 0 ? 'forward' : 'previous');
+  const forward = delta > 0;
+  const direction = forward ? 'Next' : 'Previous';
+  const b = $(forward ? '#next' : '#prev');
+  if (!s) {
+    b.removeAttribute('href');
+    b.removeAttribute('title');
+    return;
+  }
+  b.href = '#' + s.id;
+  b.title = label(s) + (forward ? ' (→)' : ' (←)');
+  const a = link('', '#' + s.id, forward ? 'forward' : 'previous');
+  const caption = el('span');
+  caption.append(el('small', direction), clip(label(s), 50));
+  a.append(caption);
   if (delta > 0) a.append(icon('arrow'));
   else a.prepend(icon('arrow','back'));
   $('#turn').append(a);
 }
 function render(s) {
   current = s;
-  document.title = s.title + ' · ' + $('h1').textContent;
-  const vol = 'Volume ' + roman(s.volume);
+  document.title = s.id === (book.start || sections[0].id) ? pageTitle : label(s) + ' · ' + $('h1').textContent;
+  const vol = 'Volume\u00a0' + roman(s.volume);
   const volume = book.volumes[s.volume-1];
   const offset = s.group.options.pageOffset ?? volume.pageOffset;
   const page = offset == null ? null : s.scan - offset;
-  const pageLabel = page > 0 ? 'Page ' + page : s.group.name;
-  $('#location').textContent = [vol, s.chapter && 'Ch. ' + s.chapter, pageLabel].filter(Boolean).join(' · ');
+  const pageLabel = page > 0 ? 'Page\u00a0' + page : s.group.name;
+  $('#location').textContent = [vol, s.chapter && 'Ch.\u00a0' + s.chapter, pageLabel].filter(Boolean).join(' · ');
   $('#location').title = 'View original scan (opens in a new tab)';
   const archive = s.group.options.archive || volume.archive;
   const original = archive + '/page/n' + s.scan;
@@ -228,7 +248,7 @@ function render(s) {
   $('#turn').replaceChildren();
   turn(-1);
   turn(1);
-  showTree(s.volume);
+  showCurrent();
 }
 // Keep the chapter controls available even far into a long collection.
 function sectionPanel() {
@@ -285,12 +305,17 @@ function remember() {
   save('place', lastPosition);
   history.replaceState(lastPosition,'');
 }
-addEventListener('resize', remember);
+function updateProgress() {
+  const start = $('#reading').offsetTop - offset();
+  const height = root.scrollHeight - innerHeight - start;
+  const fraction = height > 0 ? (scrollY - start) / height : 0;
+  $('#progress').style.width = Math.min(100, Math.max(0, fraction * 100)) + '%';
+}
+addEventListener('resize', () => { remember(); updateProgress(); });
 let timer;
 addEventListener('scroll', () => {
   if (!ready) return;
-  const height = document.documentElement.scrollHeight - innerHeight;
-  $('#progress').style.width = (height > 0 ? scrollY * 100 / height : 0) + '%';
+  updateProgress();
   clearTimeout(timer);
   timer = setTimeout(remember, 180);
 }, {passive:true});
@@ -313,10 +338,24 @@ function go(hash, saved, push = true) {
   if ($('#jump')) $('#jump select').value = entry?.n || '';
   $('#reading').focus({preventScroll:true});
   restore(saved?.id === s.id ? saved : {p, y:!hash ? 0 : undefined});
+  updateProgress();
   ready = true;
   remember();
 }
-addEventListener('popstate', e => { if (ready) go(location.hash.slice(1),e.state,false); });
+addEventListener('popstate', e => {
+  if (ready) go(location.hash.slice(1) || e.state?.id || '', e.state, false);
+});
+document.addEventListener('keydown', e => {
+  if (!ready || dialog.open || e.defaultPrevented || e.isComposing || e.repeat ||
+      e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ||
+      e.target.isContentEditable || e.target.closest('input, textarea, select')) return;
+  const delta = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+  if (!delta) return;
+  const next = sections[current.index + delta];
+  if (!next) return;
+  e.preventDefault();
+  go(next.id);
+});
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#v"]');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -447,6 +486,7 @@ function appearance() {
     theme.textContent = settings.dark ? 'Use parchment' : 'Use dark mode';
     stylePage();
     restore(pos);
+    updateProgress();
     save('settings',settings);
   }
   change(0);
@@ -459,12 +499,8 @@ async function start() {
   }));
   books.forEach((source,i) => {
     groups.push(...parseVolume(source,i+1,book.volumes[i]));
-    if (books.length > 1) {
-      const tab = button('Volume ' + roman(i+1));
-      tab.dataset.volume = i+1;
-      $('#volumes').append(tab);
-    }
   });
+  buildTree();
   for (const group of groups) {
     for (const section of group.items) {
       section.index = sections.length;
@@ -485,5 +521,5 @@ async function start() {
 }
 start().catch(error => {
   console.error(error);
-  article.replaceChildren(el('p','The reading text could not be opened. Reload this page or use the Markdown files below.'));
+  article.prepend(el('p','The reader could not load. Try reloading, or follow the links below to the scanned edition.'));
 });

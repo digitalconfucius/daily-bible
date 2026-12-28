@@ -40,14 +40,14 @@ From the repository root, run `node tools/preview.mjs` with Node.js 20 or later.
 
 ## The Desert Fathers
 
-[The Desert Fathers](books/desert-fathers.html) at `/books/desert-fathers.html` presents E. A. Wallis Budge’s 1907 translation of *The Paradise, or Garden of the Holy Fathers*. Open the contents to switch volumes or chapters. Select a saying number for a direct link. Search covers both volumes. Reading position, bookmarks, type size and colour settings stay in the current browser.
+[The Desert Fathers](books/desert-fathers.html) at `/books/desert-fathers.html` presents E. A. Wallis Budge’s 1907 translation of *The Paradise, or Garden of the Holy Fathers*. Both volumes share one table of contents. Use **Previous** and **Next** above or below each section, or press **←** and **→** to read straight through. Select a saying number for a direct link. Search covers both volumes. Reading position, bookmarks, type size and colour settings stay in the current browser.
 
 | Editable text | Contents | Scan |
 | --- | --- | --- |
 | [Volume I](books/desert-fathers/volume-i.md) | Preface, introduction, life of Anthony, histories of the fathers, rule of Pachomius and Jerome’s histories | [Princeton](https://archive.org/details/paradiseorgarden01anan) |
 | [Volume II](books/desert-fathers/volume-ii.md) | Sayings by subject, questions and answers, appendix and indexes | [Toronto](https://archive.org/details/paradiseorgarden02ann) |
 
-The browser reads these two files directly. To correct the prose, compare the section’s linked scan with the Markdown, edit the volume, then run `node tools/check-book.mjs`. No build step is required.
+The browser reads these two files directly. The reader links to scans for comparison and leaves the editable files out of the interface. To correct the prose, compare the section’s linked scan with the Markdown, edit the volume, then run `node tools/check-book.mjs`. No build step is required.
 
 The reading text draws on [Wikisource contributors’ transcriptions](https://en.wikisource.org/wiki/The_Paradise) and the printed scans. The original translation is public domain. The edited transcription is credited under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Transcription errors may remain. Printed contents and indexes are facsimiles, so search does not cover their images. The indexes use a [second scan](https://archive.org/details/paradiseorgarden02anan) that includes page 341.
 

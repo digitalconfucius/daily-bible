@@ -17,13 +17,22 @@ const archiveId = id => /^[a-zA-Z0-9][\w.-]*$/.test(id || '');
 check(dir.endsWith('/' + config.slug) && /^[a-z0-9-]+$/.test(config.slug),'Book slug must match directory');
 check(!html.includes('DRAFT'),'Replace edition placeholders in ' + htmlFile);
 check(config.volumes.length, 'No volumes');
+check(!/<a\b[^>]*\bhref=["'][^"']*\.md(?:["'?#])/i.test(html),'Remove public Markdown links');
+const url = 'https://dailyorthodox.com/books/' + config.slug;
+const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] || '{}');
+check(schema['@type'] === 'Book' && schema.name && schema.url === url + '.html', 'Check Book structured data');
+check(html.includes('<link rel="canonical" href="' + schema.url + '">') &&
+  html.includes('property="og:url" content="' + schema.url + '"'), 'Check the canonical and sharing URLs');
+check(!/name="robots"[^>]*noindex/i.test(html),'Remove noindex when ready to publish');
+check(schema.image === url + '/share.jpg' && existsSync(join(dir,'share.jpg')) &&
+  ['og:image','twitter:image'].every(field=>html.includes('"' + field + '" content="' + schema.image + '"')),
+  'Check the local cover and social preview URLs');
 for (const [i,v] of config.volumes.entries()) {
   const file = v.file;
   if (!/^[\w-]+\.md$/.test(file)) throw Error('Expected a local Markdown filename');
   check(!files.has(file),file + ' listed twice');
   files.add(file);
   check(archiveId(v.archive),file + ' invalid Archive identifier');
-  check(html.includes('href="' + config.slug + '/' + file + '"'), file + ' missing download link');
   const md = readFileSync(join(dir,file),'utf8').replace(/\r\n?/g,'\n');
   check(md.startsWith('# ') && md.match(/^# /gm)?.length === 1,file + ' needs one volume title');
   check(!/DRAFT|\uFFFD|\u0000|\u200b|\u00ad/.test(md),file + ' has placeholders, damaged or invisible characters');

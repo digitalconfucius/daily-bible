@@ -46,7 +46,7 @@ h1 { font:clamp(30px,5.2vw,91px)/1.08 Display,Georgia,serif; letter-spacing:-.02
 .emblem { display:flex; align-items:center; justify-content:center; gap:12px; color:#862d1d; margin-bottom:.48vw }
 .emblem svg { width:clamp(19px,2.3vw,37px); height:clamp(24px,3vw,50px) }
 .emblem:before,.emblem:after { content:""; height:1px; width:4vw; background:#a87334 }
-.caps,.toc-heading,#volumes button,.overline {
+.caps,.toc-heading,.overline {
   font:600 12px/1.4 Georgia,serif; letter-spacing:.14em; text-transform:uppercase;
 }
 .cover .caps { font-size:clamp(10px,.93vw,16px) }
@@ -55,31 +55,34 @@ main { display:grid; grid-template-columns:clamp(258px,23vw,310px) minmax(0,1fr)
 aside { border-right:1px solid var(--line); padding-right:clamp(18px,2vw,32px) }
 #contents { position:sticky; top:calc(var(--bar) + 22px); max-height:calc(100dvh - var(--bar) - 44px); display:flex; flex-direction:column }
 .toc-heading { display:flex; align-items:center; gap:10px; font-size:14px; color:var(--ruby); min-height:40px }
-#volumes:empty { display:none }
-#volumes { display:flex; flex-wrap:wrap; border-bottom:1px solid var(--line); margin:9px 0 6px }
-#volumes button { flex:1; color:var(--muted); min-height:43px; letter-spacing:.09em }
-#volumes [aria-pressed=true] { color:var(--ruby); box-shadow:inset 0 -2px }
+#tree h3 { display:flex; align-items:center; gap:10px; margin:18px 0 5px; color:var(--muted); font:11px/1.5 Georgia,serif; text-transform:uppercase; letter-spacing:.13em }
+#tree h3:first-child { margin-top:10px }
+#tree h3::after { content:""; flex:1; height:1px; background:var(--line) }
 #tree { overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--line) transparent; overscroll-behavior:contain; padding:0 2px }
-details { border-bottom:1px solid var(--line) }
-summary { cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:12px 2px; line-height:1.2; list-style:none }
+details { font-size:18px }
+summary { cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 2px; line-height:1.2; list-style:none }
 summary::-webkit-details-marker { display:none }
 summary svg { width:16px; color:var(--muted) }
 details[open] svg { transform:rotate(90deg) }
 details[open] summary,summary:hover,.current summary { color:var(--ruby) }
-details a { color:var(--muted); display:block; text-decoration:none; padding:9px 10px 9px 13px; line-height:1.24; font-size:17px; border-left:2px solid transparent }
-details a:last-child { margin-bottom:10px }
+details a { color:var(--muted); display:block; text-decoration:none; padding:7px 10px 7px 13px; line-height:1.24; font-size:16px; border-left:2px solid transparent }
+details a:last-child { margin-bottom:5px }
 details a[aria-current] { background:var(--wash); color:var(--ruby); border-color:var(--ruby) }
 details small { display:block; font:12px Georgia,serif; margin-top:5px }
 .about { color:var(--muted); justify-content:flex-start; font-style:italic; margin-top:10px; font-size:17px }
-#reading { width:min(100% - 7vw,740px); justify-self:center; min-width:0; scroll-margin-top:calc(var(--bar) + 18px) }
+#reading { width:min(100% - 7vw,640px); min-height:calc(100dvh - var(--bar) - 20px); justify-self:center; min-width:0; scroll-margin-top:calc(var(--bar) + 20px) }
 .passage,.panel-head,#turn,footer,.row { display:flex; align-items:center; justify-content:space-between; gap:12px }
-.passage { color:var(--ruby) }
-.passage button { min-width:40px }
-.passage svg { width:21px }
-article { overflow-wrap:anywhere; line-height:1.61; font-size:calc(clamp(22px,1.68vw,24px) * var(--size)) }
+.passage { display:grid; grid-template-columns:1fr auto 1fr; color:var(--ruby); font-size:17px }
+.passage a { display:flex; align-items:center; gap:5px; min-height:44px; text-decoration:none }
+.passage a[href]:hover,#turn a:hover { text-decoration:underline }
+#prev { justify-self:start }
+#next { justify-self:end }
+.passage :is(#prev,#next):not([href]) { visibility:hidden }
+.passage svg { width:16px }
+article { overflow-wrap:anywhere; line-height:1.61; font-size:calc(1.1875rem * var(--size)) }
 .heading { text-align:center; margin:12px auto 1.25em }
 h2,h3 { font-weight:400; text-wrap:balance }
-.heading h2 { color:var(--ruby); font-size:clamp(38px,3.55vw,54px); line-height:1.05; letter-spacing:-.025em }
+.heading h2 { color:var(--ruby); font-size:clamp(38px,3.4vw,46px); line-height:1.05; letter-spacing:-.025em }
 .heading h2.long { font-size:clamp(30px,2.6vw,40px); line-height:1.16 }
 .byline { color:var(--muted); font-size:.95em; margin-top:8px; font-style:italic }
 .flourish { display:block; width:154px; height:24px; color:var(--gold); margin:20px auto 0 }
@@ -89,17 +92,18 @@ article :is(p,h3,figure) { scroll-margin-top:calc(var(--bar) + 20px) }
 .drop::first-letter { float:left; font:3.64em/.78 Display,serif; color:var(--ruby); margin:.055em .074em 0 0 }
 .first-word { font-variant:small-caps; letter-spacing:.045em }
 .number { float:left; margin-right:.5em; font-size:.9em; padding-top:.1em; text-decoration:none; color:var(--ruby); font-variant-numeric:lining-nums }
-#jump { display:flex; align-items:center; margin:1em auto 1.4em; gap:10px; justify-content:center; font-size:.8em; color:var(--muted) }
+#jump { display:flex; align-items:center; margin:1em auto 1.4em; gap:10px; justify-content:center; font-size:max(16px,.8em); color:var(--muted) }
 select,input { border:1px solid var(--line); background:var(--paper); border-radius:3px; padding:.3em .65em; min-height:40px; max-width:100% }
 .note { font-size:.84em; color:var(--muted) }
 sup { line-height:0 }
 figure { margin:0 0 32px; text-align:center; font-style:italic; color:var(--muted); font-size:.86em }
 figure img { width:100%; display:block; height:auto; margin-bottom:8px; cursor:zoom-in }
 #turn,footer { border-top:1px solid var(--line); margin-top:32px; padding-block:24px; font-size:18px }
-#turn a { display:flex; align-items:center; gap:6px; text-decoration:none; max-width:48%; line-height:1.2 }
+#turn a { display:flex; align-items:center; gap:6px; text-decoration:none; max-width:48%; line-height:1.2; min-height:44px }
+#turn small { display:block; margin-bottom:4px; font-style:italic; color:var(--muted) }
 #turn a.forward { text-align:right; margin-left:auto }
-footer { justify-content:center; flex-wrap:wrap; margin:0; color:var(--muted); font-size:16px }
-footer .about { margin:0 auto 0 0 }
+footer { justify-content:center; margin:0 }
+footer .about { margin:0 }
 dialog { width:min(550px,96vw); background:var(--paper); color:var(--ink); padding:0 26px 26px; border:1px solid var(--line); max-height:87dvh; overscroll-behavior:contain }
 dialog::backdrop { background:rgba(29,21,15,.48) }
 body:has(dialog[open]) { overflow:hidden }
@@ -118,6 +122,8 @@ body:has(dialog[open]) { overflow:hidden }
   main { display:block; margin:22px auto 0 }
   aside,.toc-heading { display:none }
   #browse { display:flex }
+  article { font-size:calc(22px * var(--size)) }
+  summary,details a { min-height:44px; padding-block:11px }
   #reading { margin:auto; width:min(89%,690px) }
   #contents { max-height:calc(87dvh - 110px); position:static }
   header nav { gap:21px }
@@ -152,13 +158,20 @@ body:has(dialog[open]) { overflow:hidden }
   .byline { font-size:.88em; line-height:1.25; text-wrap:balance }
   dialog { width:100%; max-width:100%; padding-inline:20px; margin:auto 0 0 }
   #turn { font-size:16px }
-  footer .about { width:100%; justify-content:center }
+  .passage { font-size:16px; gap:5px; grid-template-columns:1fr minmax(0,1.8fr) 1fr }
+  .passage a { gap:2px }
   .drop::first-letter { font-size:3.4em }
 }
 @media(max-width:370px){
   header button { width:36px }
   .brand { font-size:18px }
-  .passage button { min-width:32px }
+  .passage { font-size:15px }
+  #location { font-size:10px; letter-spacing:.05em }
+}
+@media (scripting:none) {
+  header button,aside,.passage,#turn,footer { display:none }
+  main { display:block }
+  #reading { margin:auto }
 }
 @media print {
   header,.cover,aside,.passage,#turn,footer,#jump { display:none }
@@ -167,8 +180,7 @@ body:has(dialog[open]) { overflow:hidden }
 }
 .scan { display:block; width:fit-content; margin:2em auto 0; font-size:17px; color:var(--muted) }
 #panel .note { margin-top:10px; color:var(--muted); font-size:16px }
-#location { min-height:40px; display:grid; align-items:center; text-align:center; text-decoration:none }
-#location:hover { text-decoration:underline }
+#location { justify-content:center; text-align:center; text-wrap:balance }
 #running { display:none; min-width:0; color:var(--ruby) }
 #running span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block }
 #running svg { width:15px; transform:rotate(90deg) }

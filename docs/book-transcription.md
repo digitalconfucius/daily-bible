@@ -24,7 +24,7 @@ The first reading edition was committed as `ee0505a`. It presents E. A. Wallis B
 | Location | Responsibility |
 | --- | --- |
 | [Home page](../index.html) | A discoverable relative link for each finished book |
-| [Book page](../books/desert-fathers.html) | Title, cover, tool controls, volume files, scan metadata, short labels, opening section, download links and edition note |
+| [Book page](../books/desert-fathers.html) | Title, cover, tool controls, volume files, scan metadata, short labels, opening section, search and sharing metadata, scan links and edition note |
 | [Volume I](../books/desert-fathers/volume-i.md) and [Volume II](../books/desert-fathers/volume-ii.md) | Canonical text, editorial credits, structure, scan leaves, entry numbers and local plate references |
 | [Plates](../books/desert-fathers/plates/) | Zoomable local facsimiles, separate from the landscape cover |
 | [Shared parser](../books/reader/format.js) | One interpretation of headings, section IDs and numbered blocks for browser and checker |
@@ -89,7 +89,7 @@ For a new title, replace every example argument before running the following com
 node tools/new-book.mjs example-title "Example Title" archiveid01 archiveid02
 ```
 
-This creates `books/example-title.html` and `books/example-title/volume-1.md`, `volume-2.md`. The generator uses the existing reader shell, removes the old book’s artwork and credits, and fills in the file links. It refuses existing destinations. The placeholders deliberately fail the release check. Replace all `DRAFT` text, including the subtitle, author line, edition template and Markdown credits. The home page is unchanged. Unlinked files can still be public if deployed. Keep unfinished material local.
+This creates `books/example-title.html` and `books/example-title/volume-1.md`, `volume-2.md`. The generator uses the existing reader shell, removes the old book’s artwork and credits, and fills in the volume configuration, scan links and draft metadata. It refuses existing destinations. The placeholders deliberately fail the release check. Replace all `DRAFT` text, including the subtitle, author line, edition template and Markdown credits. The home page is unchanged. Unlinked files can still be public if deployed. Keep unfinished material local.
 
 ## 3. Obtain and inspect the sources
 
@@ -215,7 +215,7 @@ The sample is illustrative. Replace its text with verified source material.
 
 | Construct | Reader behaviour |
 | --- | --- |
-| `#` and introductory paragraphs | Volume title and attribution in the downloadable file. The reader begins at the first group. Repeat essential credits in the HTML edition note |
+| `#` and introductory paragraphs | Volume title and attribution in the repository file. The reader begins at the first group. Repeat essential credits in the HTML edition note |
 | `##` | Opens a contents group. Put all of its prose inside sections |
 | `###` and `<!-- scan: N -->` | Creates a navigable section and scan link. Keep the comment in the same block. Use the actual zero-based leaf, including 0 if applicable |
 | `Chapter xiv: Title` or `Chapter xiv. Title` | The leading chapter label moves to the page line. Old Roman `j` is displayed as `I`. Use plain headings for other formats |
@@ -229,7 +229,7 @@ Avoid raw HTML, tables, nested lists, arbitrary links in prose or automatic Mark
 
 ### Book-specific settings
 
-Edit the JSON inside `<script type="application/json" id="reader-config">` in the new HTML. Use valid JSON without comments or trailing commas. Keep the title, description, inscription, downloads and `<template id="edition">` in sync. A single-volume example follows.
+Edit the JSON inside `<script type="application/json" id="reader-config">` in the new HTML. Use valid JSON without comments or trailing commas. Keep the title, description, inscription, opening synopsis and `<template id="edition">` in sync. Link readers to the source scans and credits. The browser fetches the volume files publicly over HTTP. Do not add Markdown links to the page, menus, edition note or error messages. A single-volume example follows.
 
 ```json
 {
@@ -330,6 +330,14 @@ Make the new book’s `plates/` directory if needed and copy the checked image t
 - The new shell opens with a plain parchment background. For a landscape, save a licensed local WebP and set `style="background-image:url(example-title/cover.webp)"` on `.cover`. Keep the centre free for the title and inspect both wide and narrow crops. Do not reuse another book’s landscape without considering the subject.
 - Use short, distinctive contents labels when historical headings run several lines. Check that the visible chapter, neighbouring links, current entry and scan all refer to the same text. Maintain the local font license files when moving assets.
 
+### Sharing and indexing
+
+1. Check the generated HTML in a text editor. Set a distinct title and concise description in the head, including the Open Graph and Twitter fields. Keep the absolute canonical URL, `og:url` and Book JSON-LD URL identical. Use `https://dailyorthodox.com/books/example-title.html` with the real slug. Section links use fragments for navigation and share a single book preview.
+2. Replace the draft text in the static article with a short description of the contents and working scan links. This is what a reader without JavaScript sees. The script replaces it with the selected section. Keep the transcription in the volume files.
+3. Complete the Book JSON-LD using verified edition details. Check the title, language, translator or author, publisher, publication year, description and image. Keep the translator and author roles distinct. Omit unknown fields. Use valid JSON and escape any literal less-than signs as `\u003c` in script data.
+4. Save a 1200 × 630 JPEG preview as `books/example-title/share.jpg`. With the local preview running and the Chrome setup below, run `node tools/share-cover.cjs example-title 8000` to capture the existing cover and its HTML lettering. The command replaces that JPEG. Inspect the result for cropping, line breaks and overlap. If needed, adjust the capture styling for that title or provide a licensed cover in the same format. Update both image descriptions. Regenerate the image after cover or inscription changes.
+5. When the book is ready, change the robots value from `noindex` to `index, follow, max-image-preview:large`. Keep draft files local. A robots tag does not control access. After deployment check the canonical page and social JPEG return the expected content without authentication.
+
 ## 8. Verify and deliver
 
 ```sh
@@ -341,7 +349,7 @@ node tools/preview.mjs 8000
 
 Use the real slug in the first command. The second runs the Desert Fathers baseline. The last starts a loopback server. Open `http://127.0.0.1:8000/books/example-title.html`. If the port is occupied by the same checkout, reuse it. Otherwise choose another port. Stop a server you started with Ctrl+C when done.
 
-The checker fails on draft markers, malformed headings and leaf markers, backwards leaves within a source, bad group names or caption counts, declared range mismatches, duplicate links, unresolved local notes, missing or unused plates and unlisted volumes. It does not contact the Archive or confirm that a printed page number is correct.
+The checker fails on draft markers, noindex, missing preview files, mismatched canonical or sharing URLs, direct Markdown links, malformed headings and leaf markers, backwards leaves within a source, bad group names or caption counts, declared range mismatches, duplicate links, unresolved local notes, missing or unused plates and unlisted volumes. It does not contact the Archive or confirm that a printed page number is correct.
 
 ### Optional browser automation
 
@@ -352,13 +360,14 @@ node tools/smoke-reader.cjs example-title 8000
 node tools/smoke-reader.cjs desert-fathers 8000
 ```
 
-The script opens a fresh browser context and renders every section at widths 320 and 1280. The Desert Fathers run also checks saying 482, refresh, reopening after resize, bookmarks, search and question 706. A new edition still needs manual checks for its own content. If browser launch is blocked, report that limitation and run the offline checks independently.
+The script opens a fresh browser context and renders every section at widths 320 and 1280. The Desert Fathers run also checks the unified contents, keyboard and link navigation across volumes, type size, saying 482, refresh, reopening after resize, bookmarks, search and question 706. A new edition still needs manual checks for its own content. If browser launch is blocked, report that limitation and run the offline checks independently.
 
 ### Release checklist
 
 - [ ] All printed contents have a recorded disposition. No unresolved missing text is presented as complete.
 - [ ] Check the first, middle and final section of each work. Check every special scan offset, page break, appendix, note, plate and numbering exception.
 - [ ] Refresh with a deep link, then reopen the bare URL. Verify that a bookmark, a search result with accents, and a numbered jump bring the correct passage into view. Test browser Back and Forward.
+- [ ] Check all volumes appear as lightweight headings in one contents list. Test Previous and Next above and below the text. Use both arrow keys across a volume boundary and check the first and last sections stop at the ends. Confirm the shortcuts leave dialogs and form fields alone.
 - [ ] Inspect 320, 390, 768 and 1440 CSS pixels. Test larger text and dark mode, keyboard focus, closing the contents with Escape, tap targets, long headings and paragraph reflow. Check the first letter of each decorated opening.
 - [ ] Confirm local Markdown and font requests succeed, no horizontal scrolling appears, all new image links work and the console is clean. Verify another book’s bookmarks are independent.
 - [ ] Update the home page link, README, edition note, source inventory and credits. Use relative paths for hosting under a subdirectory. Keep intermediate PDFs, extracted HTML, per-page OCR and private notes outside the website.
